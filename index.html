@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI TikTok Ads Master Prompt Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #f8fafc; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .gradient-btn { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); transition: all 0.3s ease; }
+        .gradient-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        select, input, textarea { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; width: 100%; outline: none; }
+        select:focus, input:focus { border-color: #6366f1; ring: 2px ring #6366f1; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">AI TikTok Ads Master</h1>
+            <p class="text-gray-500">สร้าง Prompt รีวิวสินค้าระดับโลก ด้วยอัลกอริทึมการขายที่มีประสิทธิภาพสูงสุด</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="glass-card p-6 rounded-2xl shadow-sm">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">1. ชื่อสินค้า</label>
+                        <input type="text" id="prodName" placeholder="เช่น เซรั่มหน้าใส Vit C">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">2. รายละเอียดสินค้า (จุดเด่น)</label>
+                        <textarea id="prodDetail" rows="3" placeholder="เช่น ช่วยให้ผิวขาวใสภายใน 7 วัน มีส่วนผสมจากธรรมชาติ..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">3. เพศของ Model รีวิว</label>
+                        <select id="gender">
+                            <option value="female">เพศหญิง (ค่ะ/นะคะ)</option>
+                            <option value="male">เพศชาย (ครับ/นะครับ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">4. โทนคลิป (50 ตัวเลือก)</label>
+                        <select id="tone" id="toneList"></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">5. กลุ่มเป้าหมาย (50 ตัวเลือก)</label>
+                        <select id="target" id="targetList"></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">6. สไตล์เสียง (50 ตัวเลือก)</label>
+                        <select id="voice" id="voiceList"></select>
+                    </div>
+                    
+                    <button onclick="generatePrompt()" class="w-full py-4 rounded-xl text-white font-bold text-lg gradient-btn mt-6">
+                        GENERATE HIGH-END PROMPT
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl shadow-sm flex flex-col">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">JSON PROMPT สำหรับสร้างวิดีโอ (9:16)</label>
+                <div id="output" class="bg-gray-900 text-green-400 p-4 rounded-xl flex-grow font-mono text-xs overflow-auto whitespace-pre-wrap">
+                    // ผลลัพธ์จะปรากฏที่นี่...
+                </div>
+                <button onclick="copyToClipboard()" class="mt-4 text-sm text-indigo-600 font-medium hover:underline">Copy Code</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Arrays
+        const tones = ["Cinematic Luxury", "Minimalist Clean", "High-Energy Sale", "Warm & Cozy", "Tech Futuristic", "Professional Medical", "Street Fashion", "Elegant Organic", "Fast-Paced Aesthetic", "Bouncy & Fun", "Dramatic Reveal", "Soft Glow", "Vibrant Pop", "Cyberpunk", "Vintage Film", "Modern Corporate", "Calm Zen", "Bold Intense", "Playful Pastel", "Grit & Raw", "Sleek Matte", "Summer Fresh", "Winter Cozy", "Autumn Earthy", "Spring Blooming", "Luxury Hotel Vibes", "Studio Lighting", "Natural Sunlight", "Neon Night", "Golden Hour", "Moody Dark", "Bright White", "Soft Focus", "Macro Detail", "Smooth Motion", "Dynamic Action", "POV Experience", "Vlog Style", "Interview Style", "Product Showcase", "Unboxing Focus", "Tutorial Mood", "Before/After Shock", "Storytelling", "ASMR Visuals", "Stop Motion Style", "High-End Commercial", "Handheld Natural", "Dolly Zoom Effects", "Timeless Classic"];
+        
+        const targets = ["วัยทำงาน 25-35", "นักศึกษา", "คุณแม่มือใหม่", "สายสุขภาพ", "คนรักสัตว์", "เกมเมอร์", "ผู้บริหาร", "คนนอนดึก", "สายเที่ยว", "คนรักผิว", "คนอยากลดน้ำหนัก", "ช่างภาพ", "Content Creator", "เจ้าของธุรกิจ", "คนรักบ้าน", "สายแฟชั่น", "คนชอบทำอาหาร", "คนออกกำลังกาย", "วัยเกษียณสำราญ", "วัยรุ่น Gen Z", "ผู้ชายดูแลตัวเอง", "ผู้หญิงทำงานเก่ง", "คนมีปัญหาผิว", "คนรักรถ", "สายมู", "นักลงทุน", "ครูอาจารย์", "วิศวกร", "หมอและพยาบาล", "สายปาร์ตี้", "คนชอบแต่งห้อง", "คนประหยัดงบ", "คนชอบของหรู", "คนเมือง", "คนต่างจังหวัด", "สายลุย Adventure", "คนรักไอที", "คนทำสวน", "นักดนตรี", "คนรักการอ่าน", "สายคาเฟ่", "คนผมร่วง", "คนปวดหลัง", "คนเครียดสะสม", "คนรักงาน Craft", "มือใหม่หัดแต่งหน้า", "คนชอบกิจกรรมกลางแจ้ง", "นักเรียนสอบเข้า", "คู่รักแต่งงานใหม่", "คนโสดโปรไฟล์ดี"];
+
+        const voices = ["เสียงหวานนุ่ม", "เสียงเข้มมั่นใจ", "เสียงสดใสมีพลัง", "เสียงกระซิบ ASMR", "เสียงพรีเซนเตอร์มืออาชีพ", "เสียงเพื่อนสนิท", "เสียงคุณหมอใจดี", "เสียงพี่สาวแนะนำ", "เสียงน้องสาวอ้อน", "เสียงสุขุมนุ่มลึก", "เสียงห้าวเท่", "เสียงร่าเริงสุดๆ", "เสียงน่าเชื่อถือ", "เสียงตื่นเต้นตื่นตา", "เสียงนิ่งสงบ", "เสียงโน้มน้าวใจ", "เสียงเซ็กซี่เล็กน้อย", "เสียงมีความสุข", "เสียงจริงจัง", "เสียงเป็นกันเอง", "เสียงหรูหรา", "เสียงสไตล์ YouTuber", "เสียงรวดเร็วฉับไว", "เสียงชัดถ้อยชัดคำ", "เสียงมีจังหวะจะโคน", "เสียงเน้นอารมณ์", "เสียงอบอุ่น", "เสียงไฮโซ", "เสียงวัยรุ่นสุดกวน", "เสียงสุภาพมาก", "เสียงสไตล์สารคดี", "เสียงสไตล์ข่าว", "เสียงสไตล์นิทาน", "เสียงสไตล์รีวิวสินค้า", "เสียงแบบ AI ล้ำสมัย", "เสียงนุ่มนวลชวนฝัน", "เสียงกระฉับกระเฉง", "เสียงทรงพลัง", "เสียงมีความรู้", "เสียงสไตล์ TikToker", "เสียงตลก", "เสียงเขินอาย", "เสียงตกตะลึง", "เสียงเน้นความลับ", "เสียงตะโกนโปรโมชั่น", "เสียงอ่อนโยน", "เสียงกระตือรือร้น", "เสียงเย็นชาแต่เท่", "เสียงแบบผู้นำ", "เสียงฟีลธรรมชาติ"];
+
+        // Populate Selects
+        const populateSelect = (id, arr) => {
+            const select = document.getElementById(id);
+            arr.forEach(item => {
+                let opt = document.createElement('option');
+                opt.value = item;
+                opt.innerHTML = item;
+                select.appendChild(opt);
+            });
+        };
+
+        populateSelect('tone', tones);
+        populateSelect('target', targets);
+        populateSelect('voice', voices);
+
+        function generatePrompt() {
+            const name = document.getElementById('prodName').value || "สินค้า";
+            const detail = document.getElementById('prodDetail').value || "คุณภาพดี";
+            const gender = document.getElementById('gender').value;
+            const tone = document.getElementById('tone').value;
+            const target = document.getElementById('target').value;
+            const voice = document.getElementById('voice').value;
+            
+            const ending = (gender === 'female') ? 'ค่ะ' : 'ครับ';
+            const endingAlt = (gender === 'female') ? 'นะคะ' : 'นะครับ';
+
+            const scripts = [
+                {
+                    s1: `ดูผิว/ดูนี่สิ ความปังที่แท้ทรู ไม่คิดว่าจะดีขนาดนี้ ${ending}`,
+                    s2: `ใช้ตัวนี้เลย ${name} เนื้อสัมผัสดีมาก เข้ากับไลฟ์สไตล์ ${target} สุดๆ`,
+                    s3: `ต้องมีติดตัวไว้แล้วนะ สั่งตอนนี้มีโปรพิเศษ กดที่ตะกร้าเลย ${ending}`
+                },
+                {
+                    s1: `หยุดดูคลิปนี้ถ้าไม่อยากพลาดของดี บอกเลยว่าตัวแม่ต้องมี ${ending}`,
+                    s2: `นี่คือ ${name} ที่ทุกคนตามหา ${detail} มันเลิศตรงนี้แหละ ${endingAlt}`,
+                    s3: `ช้าหมดอดนะ ราคาดีที่สุดที่เคยมีมา จิ้มตะกร้าด่วน ${ending}`
+                },
+                {
+                    s1: `ไอเทมลับที่ทำให้ชีวิตง่ายขึ้นเยอะ ไม่ลองไม่ได้แล้ว ${ending}`,
+                    s2: `ใช้ง่าย สะดวก แถมยัง ${detail} ตอบโจทย์ ${target} อย่างเราที่สุด`,
+                    s3: `รออะไรอยู่ล่ะ? ของดีต้องรีบตำ กดสั่งซื้อตรงนี้เลย ${ending}`
+                }
+            ];
+
+            const randomScript = scripts[Math.floor(Math.random() * scripts.length)];
+
+            const result = {
+                "project_config": {
+                    "ratio": "9:16",
+                    "duration": "24s",
+                    "total_scenes": 3,
+                    "global_style": `Cinematic, 8K, Photorealistic, High-End ${tone}, No limb clipping, Solid product consistency`
+                },
+                "scenes": [
+                    {
+                        "scene_id": 1,
+                        "duration": "8s",
+                        "visual": `Close-up cinematic shot of ${name}. High-end lighting, ${tone} atmosphere. Model (${gender}) looking amazed while interacting with the product. Realistic hands, no clipping. Camera: Dynamic zoom in.`,
+                        "voice_over": {
+                            "text": randomScript.s1,
+                            "style": voice,
+                            "gender": gender
+                        },
+                        "audio_effect": "Upbeat clean pop intro, satisfying product click sound"
+                    },
+                    {
+                        "scene_id": 2,
+                        "duration": "8s",
+                        "visual": `Model (${gender}) demonstrating ${name} in a natural environment. Focus on product detail: ${detail}. Smooth camera movement (panning). High-end quality, professional color grading. Product remains identical to scene 1.`,
+                        "voice_over": {
+                            "text": randomScript.s2,
+                            "style": voice,
+                            "gender": gender
+                        },
+                        "audio_effect": "Soft ambient background, product usage sound (swish/click)"
+                    },
+                    {
+                        "scene_id": 3,
+                        "duration": "8s",
+                        "visual": `Final result shot. Model (${gender}) holding ${name} with a confident smile. Background matches ${target} lifestyle. Cinematic lighting, bokeh effect. Clear call to action motion. No text on screen.`,
+                        "voice_over": {
+                            "text": randomScript.s3,
+                            "style": voice,
+                            "gender": gender
+                        },
+                        "audio_effect": "Energetic transition, persuasive ending chime"
+                    }
+                ],
+                "technical_constraints": [
+                    "No text in visual",
+                    "Maintain product shape and branding 100%",
+                    "Human anatomy must be perfect",
+                    "Seamless transitions between scenes"
+                ]
+            };
+
+            document.getElementById('output').innerText = JSON.stringify(result, null, 4);
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('output').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copy Prompt สำเร็จแล้ว!');
+            });
+        }
+    </script>
+</body>
+</html>
